@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>College Event Admin Panel</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #0f172a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      .shell {
+        width: 100%;
+        max-width: 1100px;
+        background: #020617;
+        border-radius: 18px;
+        padding: 18px;
+        box-shadow: 0 16px 50px rgba(15, 23, 42, 0.8);
+        border: 1px solid rgba(148, 163, 184, 0.3);
+        color: #e5e7eb;
+      }
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+      .header-left h1 {
+        margin: 0;
+        font-size: 22px;
+      }
+      .header-left p {
+        margin: 2px 0 0;
+        font-size: 12px;
+        color: #9ca3af;
+      }
+      .badge {
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(37, 99, 235, 0.2);
+        font-size: 11px;
+        color: #bfdbfe;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr);
+        gap: 18px;
+      }
+      @media (max-width: 900px) {
+        .layout {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .card {
+        background: rgba(15, 23, 42, 0.85);
+        border-radius: 14px;
+        padding: 14px;
+        border: 1px solid rgba(55, 65, 81, 0.8);
+      }
+      label {
+        display: block;
+        font-size: 12px;
+        margin-bottom: 4px;
+        color: #e5e7eb;
+      }
+      input,
+      textarea {
+        width: 100%;
+        padding: 8px 10px;
+        border-radius: 10px;
+        border: 1px solid #4b5563;
+        background: rgba(15, 23, 42, 0.85);
+        color: #e5e7eb;
+        font-size: 13px;
+        outline: none;
+        transition: border-color 0.15s, box-shadow 0.15s;
+      }
+      input:focus,
+      textarea:focus {
+        border-color: #60a5fa;
+        box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.4);
+      }
+      textarea {
+        resize: vertical;
+        min-height: 70px;
+      }
+      .field {
+        margin-bottom: 10px;
+      }
+      .btn {
+        padding: 7px 13px;
+        border-radius: 999px;
+        border: none;
+        font-size: 13px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: transform 0.08s ease, box-shadow 0.1s ease,
+          background 0.1s ease;
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        color: #f9fafb;
+        box-shadow: 0 10px 24px rgba(37, 99, 235, 0.5);
+      }
+      .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 14px 30px rgba(37, 99, 235, 0.65);
+      }
+      .btn-ghost {
+        background: transparent;
+        color: #e5e7eb;
+      }
+      .btn-danger {
+        background: rgba(248, 113, 113, 0.15);
+        color: #fecaca;
+      }
+      .btn-danger:hover {
+        background: rgba(248, 113, 113, 0.3);
+      }
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: rgba(15, 118, 110, 0.2);
+        font-size: 11px;
+        color: #a7f3d0;
+        margin-right: 6px;
+      }
+      .muted {
+        font-size: 12px;
+        color: #9ca3af;
+      }
+      .error {
+        font-size: 12px;
+        color: #fecaca;
+        margin-bottom: 4px;
+      }
+      .success {
+        font-size: 12px;
+        color: #bbf7d0;
+        margin-bottom: 4px;
+      }
+      .hidden {
+        display: none !important;
+      }
+      .events-list {
+        max-height: 320px;
+        overflow-y: auto;
+        border-radius: 12px;
+        border: 1px solid #374151;
+        padding: 6px;
+        background: rgba(15, 23, 42, 0.9);
+      }
+      .event-item {
+        border-radius: 10px;
+        border: 1px solid #4b5563;
+        padding: 9px 10px;
+        margin-bottom: 6px;
+        display: grid;
+        grid-template-columns: minmax(0, 2.4fr) minmax(0, 1.2fr);
+        gap: 10px;
+        align-items: center;
+      }
+      .event-title {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .event-meta {
+        font-size: 11px;
+        color: #9ca3af;
+        margin-top: 2px;
+      }
+      .event-actions {
+        text-align: right;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(31, 41, 55, 0.8);
+        font-size: 11px;
+        color: #e5e7eb;
+      }
+      a {
+        color: #60a5fa;
+        text-decoration: none;
+        font-size: 12px;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <div class="header">
+        <div class="header-left">
+          <h1>Event Admin Panel</h1>
+          <p>Manage events, view registrations, and keep students updated.</p>
+        </div>
+        <div>
+          <div class="badge">Admin • DSU College Events</div>
+        </div>
+      </div>
+
+      <!-- LOGIN CARD -->
+      <div id="admin-login-card" class="card">
+        <h3 style="margin: 0 0 8px; font-size: 16px;">Admin sign in</h3>
+        <p class="muted" style="margin-bottom: 8px;">
+          Use your approved <code>@dsu.edu.in</code> admin account.
+        </p>
+        <div id="admin-auth-msg"></div>
+        <form id="admin-login-form">
+          <div class="field">
+            <label>Email</label>
+            <input
+              type="email"
+              id="admin-email"
+              placeholder="admin@dsu.edu.in"
+              required
+            />
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input
+              type="password"
+              id="admin-password"
+              placeholder="●●●●●●●●"
+              required
+            />
+          </div>
+          <button type="submit" class="btn btn-primary">Sign in</button>
+          <p class="muted" style="margin-top: 8px;">
+            Students should use the
+            <a href="/" target="_self">Student Portal</a>.
+          </p>
+        </form>
+      </div>
+
+      <!-- MAIN ADMIN LAYOUT -->
+      <div id="admin-main" class="layout hidden">
+        <!-- LEFT: CREATE EVENT -->
+        <div class="card">
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-bottom: 8px;
+            "
+          >
+            <h3 style="margin: 0; font-size: 15px;">Create / update events</h3>
+            <span id="admin-user-label" class="pill"></span>
+          </div>
+          <p class="muted" style="margin-bottom: 8px;">
+            Fill details and publish to make events visible on the student
+            portal.
+          </p>
+          <div id="create-msg"></div>
+          <form id="create-event-form">
+            <div class="field">
+              <label>Title</label>
+              <input type="text" id="ev-title" placeholder="Hackathon 2025" required />
+            </div>
+            <div class="field">
+              <label>Description</label>
+              <textarea
+                id="ev-description"
+                placeholder="Brief summary of the event"
+              ></textarea>
+            </div>
+            <div class="field">
+              <label>Date</label>
+              <input type="date" id="ev-date" required />
+            </div>
+            <div class="field">
+              <label>Venue</label>
+              <input type="text" id="ev-venue" placeholder="Auditorium" />
+            </div>
+            <div class="field">
+              <label>Department</label>
+              <input type="text" id="ev-dept" placeholder="CSE / ECE / All Dept" />
+            </div>
+            <div class="field">
+              <label>Max Seats</label>
+              <input type="number" id="ev-max" min="1" placeholder="200" />
+            </div>
+            <button type="submit" class="btn btn-primary">Publish event</button>
+          </form>
+        </div>
+
+        <!-- RIGHT: EVENTS LIST -->
+        <div class="card">
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-bottom: 8px;
+            "
+          >
+            <span class="muted">Upcoming & active events</span>
+            <button id="refresh-events" class="btn btn-ghost">Refresh</button>
+          </div>
+          <div class="events-list" id="admin-events-list"></div>
+          <div id="regs-area" style="margin-top: 10px;">
+            <h4 style="font-size: 14px; margin: 0 0 6px;">Registrations</h4>
+            <div id="regs-content" class="muted">
+              Select an event to view registrations.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const API_BASE = "/api";
+
+      const adminLoginCard = document.getElementById("admin-login-card");
+      const adminMain = document.getElementById("admin-main");
+      const adminAuthMsg = document.getElementById("admin-auth-msg");
+      const adminLoginForm = document.getElementById("admin-login-form");
+      const adminUserLabel = document.getElementById("admin-user-label");
+
+      const createEventForm = document.getElementById("create-event-form");
+      const createMsg = document.getElementById("create-msg");
+      const adminEventsList = document.getElementById("admin-events-list");
+      const refreshEventsBtn = document.getElementById("refresh-events");
+      const regsContent = document.getElementById("regs-content");
+
+      function setMsg(container, type, text) {
+        container.innerHTML = "";
+        if (!text) return;
+        const div = document.createElement("div");
+        div.className = type === "error" ? "error" : "success";
+        div.textContent = text;
+        container.appendChild(div);
+      }
+
+      function loadAdminFromStorage() {
+        const token = localStorage.getItem("token");
+        const userStr = localStorage.getItem("user");
+        if (!token || !userStr) return null;
+        try {
+          const user = JSON.parse(userStr);
+          if (user.role !== "admin") return null;
+          return { token, user };
+        } catch {
+          return null;
+        }
+      }
+
+      function saveAuth(token, user) {
+        localStorage.setItem("token", token);
+        localStorage.setItem("user", JSON.stringify(user));
+      }
+
+      function showAdminUI() {
+        const auth = loadAdminFromStorage();
+        if (!auth) return;
+        adminUserLabel.textContent = `${auth.user.name || auth.user.email} • ${
+          auth.user.role
+        }`;
+        adminLoginCard.classList.add("hidden");
+        adminMain.classList.remove("hidden");
+        fetchEventsAdmin();
+      }
+
+      adminLoginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = document.getElementById("admin-email").value.trim();
+        const password = document
+          .getElementById("admin-password")
+          .value.trim();
+
+        setMsg(adminAuthMsg, null, "");
+        try {
+          const res = await fetch(API_BASE + "/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            setMsg(adminAuthMsg, "error", data.error || "Login failed");
+            return;
+          }
+          if (data.user.role !== "admin") {
+            setMsg(
+              adminAuthMsg,
+              "error",
+              "This account is not an admin account"
+            );
+            return;
+          }
+
+          saveAuth(data.token, data.user);
+          setMsg(adminAuthMsg, "success", "Admin login successful");
+          showAdminUI();
+        } catch (err) {
+          console.error(err);
+          setMsg(adminAuthMsg, "error", "Unable to reach server");
+        }
+      });
+
+      createEventForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const auth = loadAdminFromStorage();
+        if (!auth) {
+          setMsg(createMsg, "error", "Admin not logged in");
+          return;
+        }
+
+        const title = document.getElementById("ev-title").value.trim();
+        const description = document
+          .getElementById("ev-description")
+          .value.trim();
+        const date = document.getElementById("ev-date").value;
+        const venue = document.getElementById("ev-venue").value.trim();
+        const department = document.getElementById("ev-dept").value.trim();
+        const maxSeats = document.getElementById("ev-max").value;
+
+        setMsg(createMsg, null, "");
+        try {
+          const res = await fetch(API_BASE + "/events", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + auth.token,
+            },
+            body: JSON.stringify({
+              title,
+              description,
+              date,
+              venue,
+              department,
+              maxSeats: maxSeats ? Number(maxSeats) : undefined,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            setMsg(createMsg, "error", data.error || "Failed to create event");
+            return;
+          }
+          setMsg(createMsg, "success", "Event created");
+          createEventForm.reset();
+          fetchEventsAdmin();
+        } catch (err) {
+          console.error(err);
+          setMsg(createMsg, "error", "Server error");
+        }
+      });
+
+      async function fetchEventsAdmin() {
+        adminEventsList.innerHTML =
+          "<div class='muted' style='padding:4px;'>Loading events...</div>";
+        regsContent.textContent = "Select an event to view registrations.";
+        try {
+          const res = await fetch(API_BASE + "/events");
+          const data = await res.json();
+          if (!res.ok) {
+            adminEventsList.innerHTML =
+              "<div class='error' style='padding:4px;'>Unable to load events</div>";
+            return;
+          }
+          if (!data.length) {
+            adminEventsList.innerHTML =
+              "<div class='muted' style='padding:4px;'>No events created yet.</div>";
+            return;
+          }
+          adminEventsList.innerHTML = "";
+          data.forEach((ev) => {
+            const item = document.createElement("div");
+            item.className = "event-item";
+
+            const left = document.createElement("div");
+            const title = document.createElement("div");
+            title.className = "event-title";
+            title.textContent = ev.title;
+            const meta = document.createElement("div");
+            meta.className = "event-meta";
+            const dateStr = ev.date
+              ? new Date(ev.date).toLocaleDateString()
+              : "Date TBA";
+            meta.textContent = `${dateStr} · ${ev.venue || "Venue TBA"}`;
+            left.appendChild(title);
+            left.appendChild(meta);
+
+            const right = document.createElement("div");
+            right.className = "event-actions";
+
+            const btnRegs = document.createElement("button");
+            btnRegs.className = "btn btn-ghost";
+            btnRegs.textContent = "View registrations";
+            btnRegs.addEventListener("click", () =>
+              loadRegistrations(ev._id, ev.title)
+            );
+
+            const btnDelete = document.createElement("button");
+            btnDelete.className = "btn btn-danger";
+            btnDelete.textContent = "Delete";
+            btnDelete.addEventListener("click", () => deleteEvent(ev._id));
+
+            right.appendChild(btnRegs);
+            right.appendChild(btnDelete);
+
+            item.appendChild(left);
+            item.appendChild(right);
+            adminEventsList.appendChild(item);
+          });
+        } catch (err) {
+          console.error(err);
+          adminEventsList.innerHTML =
+            "<div class='error' style='padding:4px;'>Error loading events</div>";
+        }
+      }
+
+      async function deleteEvent(id) {
+        if (!confirm("Delete this event and all registrations?")) return;
+        const auth = loadAdminFromStorage();
+        if (!auth) {
+          alert("Admin not logged in");
+          return;
+        }
+        try {
+          const res = await fetch(API_BASE + `/events/${id}`, {
+            method: "DELETE",
+            headers: {
+              Authorization: "Bearer " + auth.token,
+            },
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            alert(data.error || "Failed to delete");
+            return;
+          }
+          fetchEventsAdmin();
+          regsContent.textContent = "Select an event to view registrations.";
+        } catch (err) {
+          console.error(err);
+          alert("Server error");
+        }
+      }
+
+      async function loadRegistrations(id, title) {
+        const auth = loadAdminFromStorage();
+        if (!auth) {
+          regsContent.innerHTML =
+            "<div class='error'>Admin not logged in.</div>";
+          return;
+        }
+        regsContent.innerHTML =
+          "<div class='muted'>Loading registrations...</div>";
+        try {
+          const res = await fetch(
+            API_BASE + `/events/${id}/registrations`,
+            {
+              headers: {
+                Authorization: "Bearer " + auth.token,
+              },
+            }
+          );
+          const data = await res.json();
+          if (!res.ok) {
+            regsContent.innerHTML =
+              "<div class='error'>Failed to load registrations</div>";
+            return;
+          }
+          if (!data.length) {
+            regsContent.innerHTML =
+              "<div class='muted'>No registrations yet for " +
+              title +
+              ".</div>";
+            return;
+          }
+          const list = document.createElement("div");
+          list.innerHTML =
+            "<div style='margin-bottom:4px;' class='muted'>" +
+            data.length +
+            " registration(s) for <strong>" +
+            title +
+            "</strong></div>";
+          data.forEach((r) => {
+            const row = document.createElement("div");
+            row.style.padding = "4px 0";
+            row.style.borderBottom = "1px solid #1f2933";
+            row.innerHTML =
+              "<div style='font-size:13px;'>" +
+              (r.studentName || "Unknown") +
+              " (" +
+              (r.usn || "No USN") +
+              ")</div>" +
+              "<div class='muted' style='font-size:11px;'>" +
+              (r.department || "Dept") +
+              " · " +
+              (r.email || "-") +
+              " · " +
+              (r.phone || "-") +
+              "</div>";
+            list.appendChild(row);
+          });
+          regsContent.innerHTML = "";
+          regsContent.appendChild(list);
+        } catch (err) {
+          console.error(err);
+          regsContent.innerHTML =
+            "<div class='error'>Error loading registrations</div>";
+        }
+      }
+
+      refreshEventsBtn.addEventListener("click", fetchEventsAdmin);
+
+      // On load, if admin already logged in in this browser, show main
+      showAdminUI();
+    </script>
+  </body>
+</html>

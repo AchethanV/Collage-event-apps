@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>College Event Portal - Student</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #f3f4f6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .container {
+        width: 95%;
+        max-width: 1000px;
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 24px 24px 32px;
+        box-shadow: 0 12px 35px rgba(15, 23, 42, 0.12);
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr);
+        gap: 24px;
+      }
+      @media (max-width: 800px) {
+        .container {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .left {
+        border-right: 1px solid #e5e7eb;
+        padding-right: 16px;
+      }
+      @media (max-width: 800px) {
+        .left {
+          border-right: none;
+          border-bottom: 1px solid #e5e7eb;
+          padding-right: 0;
+          padding-bottom: 16px;
+        }
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 26px;
+        color: #111827;
+      }
+      .subtitle {
+        margin: 0 0 18px;
+        color: #6b7280;
+        font-size: 14px;
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        margin-bottom: 4px;
+        color: #374151;
+      }
+      input,
+      select {
+        width: 100%;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid #d1d5db;
+        font-size: 14px;
+        outline: none;
+        transition: border-color 0.15s, box-shadow 0.15s;
+        background: #f9fafb;
+      }
+      input:focus,
+      select:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.25);
+        background: #ffffff;
+      }
+      .field {
+        margin-bottom: 10px;
+      }
+      .btn {
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: none;
+        font-size: 14px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: transform 0.08s ease, box-shadow 0.1s ease,
+          background 0.1s ease;
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        color: #ffffff;
+        box-shadow: 0 8px 18px rgba(37, 99, 235, 0.35);
+      }
+      .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 12px 24px rgba(37, 99, 235, 0.4);
+      }
+      .btn-ghost {
+        background: transparent;
+        color: #2563eb;
+      }
+      .btn-outline {
+        background: transparent;
+        border: 1px solid #d1d5db;
+        color: #374151;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        font-size: 11px;
+        margin-bottom: 10px;
+      }
+      .muted {
+        font-size: 12px;
+        color: #9ca3af;
+      }
+      .error {
+        font-size: 12px;
+        color: #b91c1c;
+        margin-bottom: 4px;
+      }
+      .success {
+        font-size: 12px;
+        color: #047857;
+        margin-bottom: 4px;
+      }
+      .events-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 6px;
+      }
+      .events-list {
+        max-height: 320px;
+        overflow-y: auto;
+        border-radius: 12px;
+        border: 1px solid #e5e7eb;
+        padding: 6px;
+        background: #f9fafb;
+      }
+      .event-card {
+        padding: 9px 10px;
+        border-radius: 10px;
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        margin-bottom: 6px;
+        display: grid;
+        grid-template-columns: minmax(0, 2.3fr) minmax(0, 1.2fr);
+        gap: 8px;
+        align-items: center;
+      }
+      .event-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #111827;
+      }
+      .event-meta {
+        font-size: 11px;
+        color: #6b7280;
+      }
+      .event-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-top: 4px;
+      }
+      .tag {
+        font-size: 10px;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: #eff6ff;
+        color: #1d4ed8;
+      }
+      .tag-soft {
+        background: #f3f4f6;
+        color: #4b5563;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        background: #f3f4f6;
+        color: #4b5563;
+      }
+      .hidden {
+        display: none !important;
+      }
+      a {
+        color: #2563eb;
+        text-decoration: none;
+        font-size: 12px;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .top-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- LEFT: LOGIN / REGISTER -->
+      <div class="left">
+        <div class="badge">Student Portal · DSU Event Hub</div>
+        <h1>Sign in to explore events</h1>
+        <p class="subtitle">
+          Use your <strong>college mail ID</strong> (<code>@dsu.edu.in</code>)
+          to register and join events.
+        </p>
+
+        <div id="auth-messages"></div>
+
+        <!-- Login form -->
+        <form id="login-form">
+          <div class="field">
+            <label>Email (college ID)</label>
+            <input
+              type="email"
+              id="login-email"
+              placeholder="regno@dsu.edu.in"
+              required
+            />
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input
+              type="password"
+              id="login-password"
+              placeholder="●●●●●●●●"
+              required
+            />
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; margin-top: 6px;">
+            <button type="submit" class="btn btn-primary">Sign in</button>
+            <button type="button" id="show-register" class="btn btn-ghost">
+              New here? Create account
+            </button>
+          </div>
+          <p class="muted" style="margin-top: 8px;">
+            By continuing you agree to follow campus event guidelines.
+          </p>
+        </form>
+
+        <!-- Register form -->
+        <form id="register-form" class="hidden">
+          <div class="field">
+            <label>Full Name</label>
+            <input
+              type="text"
+              id="reg-name"
+              placeholder="Your full name"
+              required
+            />
+          </div>
+          <div class="field">
+            <label>USN / Register Number</label>
+            <input
+              type="text"
+              id="reg-usn"
+              placeholder="1DS21CS001"
+            />
+          </div>
+          <div class="field">
+            <label>Department</label>
+            <input
+              type="text"
+              id="reg-dept"
+              placeholder="CSE, ECE, ME, etc."
+            />
+          </div>
+          <div class="field">
+            <label>College Email</label>
+            <input
+              type="email"
+              id="reg-email"
+              placeholder="regno@dsu.edu.in"
+              required
+            />
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input
+              type="password"
+              id="reg-password"
+              placeholder="Min 6 characters"
+              required
+            />
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; margin-top: 6px;">
+            <button type="submit" class="btn btn-primary">Create account</button>
+            <button type="button" id="show-login" class="btn btn-ghost">
+              Already registered? Sign in
+            </button>
+          </div>
+        </form>
+
+        <p class="muted" style="margin-top: 16px;">
+          Admins can use the
+          <a href="/admin" target="_self">Admin Panel</a>.
+        </p>
+      </div>
+
+      <!-- RIGHT: EVENTS + REGISTRATION (LOCKED UNTIL LOGIN) -->
+      <div class="right">
+        <div class="events-header">
+          <div>
+            <div class="pill">
+              <span>🎉 Upcoming Events</span>
+            </div>
+            <div class="muted" id="events-subtitle">
+              Login with your college ID to view & register for events.
+            </div>
+          </div>
+          <div class="top-right">
+            <div id="user-info" class="hidden">
+              <span class="muted">Logged in as</span>
+              <span
+                id="user-name"
+                style="font-size: 13px; font-weight: 600;"
+              ></span>
+            </div>
+            <button
+              id="logout-btn"
+              class="btn btn-outline hidden"
+              type="button"
+            >
+              Logout
+            </button>
+          </div>
+        </div>
+
+        <!-- Message when events are locked -->
+        <div id="events-locked" class="muted" style="margin-bottom: 8px;">
+          🔒 Please <strong>login or register</strong> on the left side to
+          unlock event list and registration.
+        </div>
+
+        <!-- Events list (only visible after login) -->
+        <div class="events-list hidden" id="events-list"></div>
+
+        <!-- Registration section (only visible after login + event selected) -->
+        <div id="reg-section" class="hidden" style="margin-top: 12px;">
+          <h3 style="font-size: 15px; margin-bottom: 8px; color: #111827;">
+            Register for selected event
+          </h3>
+          <div id="reg-selected" class="muted" style="margin-bottom: 8px;">
+            No event selected yet.
+          </div>
+
+          <form id="reg-form">
+            <input type="hidden" id="reg-event-id" />
+            <div class="field">
+              <label>Your Name</label>
+              <input type="text" id="reg-student-name" required />
+            </div>
+            <div class="field">
+              <label>USN</label>
+              <input type="text" id="reg-student-usn" required />
+            </div>
+            <div class="field">
+              <label>Department</label>
+              <input type="text" id="reg-student-dept" />
+            </div>
+            <div class="field">
+              <label>Email</label>
+              <input type="email" id="reg-student-email" />
+            </div>
+            <div class="field">
+              <label>Phone</label>
+              <input type="text" id="reg-student-phone" />
+            </div>
+            <button type="submit" class="btn btn-primary">
+              Submit registration
+            </button>
+            <p id="reg-message" class="muted" style="margin-top: 6px;"></p>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const API_BASE = "/api";
+
+      // Auth & UI elements
+      const loginForm = document.getElementById("login-form");
+      const registerForm = document.getElementById("register-form");
+      const showRegisterBtn = document.getElementById("show-register");
+      const showLoginBtn = document.getElementById("show-login");
+      const authMessages = document.getElementById("auth-messages");
+
+      const userInfo = document.getElementById("user-info");
+      const userNameEl = document.getElementById("user-name");
+      const logoutBtn = document.getElementById("logout-btn");
+
+      const eventsList = document.getElementById("events-list");
+      const eventsLocked = document.getElementById("events-locked");
+      const eventsSubtitle = document.getElementById("events-subtitle");
+
+      const regSection = document.getElementById("reg-section");
+      const regSelected = document.getElementById("reg-selected");
+      const regEventId = document.getElementById("reg-event-id");
+      const regForm = document.getElementById("reg-form");
+      const regMsg = document.getElementById("reg-message");
+
+      let currentAuth = null;
+
+      // -------- Helpers --------
+      function setAuthMessage(type, text) {
+        authMessages.innerHTML = "";
+        if (!text) return;
+        const div = document.createElement("div");
+        div.className = type === "error" ? "error" : "success";
+        div.textContent = text;
+        authMessages.appendChild(div);
+      }
+
+      function saveAuth(token, user) {
+        localStorage.setItem("token", token);
+        localStorage.setItem("user", JSON.stringify(user));
+        currentAuth = { token, user };
+      }
+
+      function clearAuth() {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        currentAuth = null;
+      }
+
+      function loadAuthFromStorage() {
+        const token = localStorage.getItem("token");
+        const userStr = localStorage.getItem("user");
+        if (!token || !userStr) {
+          currentAuth = null;
+          return null;
+        }
+        try {
+          const user = JSON.parse(userStr);
+          currentAuth = { token, user };
+          return currentAuth;
+        } catch {
+          currentAuth = null;
+          return null;
+        }
+      }
+
+      function updateUserUI() {
+        if (currentAuth && currentAuth.user) {
+          userInfo.classList.remove("hidden");
+          logoutBtn.classList.remove("hidden");
+          userNameEl.textContent =
+            currentAuth.user.name || currentAuth.user.email;
+        } else {
+          userInfo.classList.add("hidden");
+          logoutBtn.classList.add("hidden");
+          userNameEl.textContent = "";
+        }
+      }
+
+      // -------- Lock / unlock events UI --------
+      function lockEvents() {
+        eventsLocked.classList.remove("hidden");
+        eventsList.classList.add("hidden");
+        regSection.classList.add("hidden");
+        eventsSubtitle.textContent =
+          "Login with your college ID to view & register for events.";
+        eventsList.innerHTML = "";
+      }
+
+      function unlockEvents() {
+        eventsLocked.classList.add("hidden");
+        eventsList.classList.remove("hidden");
+        eventsSubtitle.textContent =
+          "Browse events and submit registration after logging in.";
+        fetchEvents();
+      }
+
+      function handleAuthSuccess(token, user, msg) {
+        saveAuth(token, user);
+        updateUserUI();
+        setAuthMessage("success", msg || "Login successful");
+        // Hide forms once logged in
+        loginForm.classList.add("hidden");
+        registerForm.classList.add("hidden");
+        // Unlock events section
+        unlockEvents();
+      }
+
+      // -------- Toggle forms --------
+      function showLogin() {
+        registerForm.classList.add("hidden");
+        loginForm.classList.remove("hidden");
+        setAuthMessage(null, "");
+      }
+
+      function showRegister() {
+        loginForm.classList.add("hidden");
+        registerForm.classList.remove("hidden");
+        setAuthMessage(null, "");
+      }
+
+      showRegisterBtn.addEventListener("click", showRegister);
+      showLoginBtn.addEventListener("click", showLogin);
+
+      // -------- Login submit --------
+      loginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = document.getElementById("login-email").value.trim();
+        const password = document
+          .getElementById("login-password")
+          .value.trim();
+
+        setAuthMessage(null, "");
+        try {
+          const res = await fetch(API_BASE + "/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            setAuthMessage("error", data.error || "Login failed");
+            return;
+          }
+          handleAuthSuccess(data.token, data.user, "Login successful");
+        } catch (err) {
+          console.error(err);
+          setAuthMessage("error", "Unable to reach server");
+        }
+      });
+
+      // -------- Register submit --------
+      registerForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = document.getElementById("reg-name").value.trim();
+        const usn = document.getElementById("reg-usn").value.trim();
+        const department = document
+          .getElementById("reg-dept")
+          .value.trim();
+        const email = document.getElementById("reg-email").value.trim();
+        const password = document
+          .getElementById("reg-password")
+          .value.trim();
+
+        setAuthMessage(null, "");
+        try {
+          const res = await fetch(API_BASE + "/auth/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name,
+              usn,
+              department,
+              email,
+              password,
+              role: "student",
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            setAuthMessage("error", data.error || "Registration failed");
+            return;
+          }
+          // After registration success → directly logged in + unlock events
+          handleAuthSuccess(
+            data.token,
+            data.user,
+            "Account created & logged in"
+          );
+        } catch (err) {
+          console.error(err);
+          setAuthMessage("error", "Unable to reach server");
+        }
+      });
+
+      // -------- Logout --------
+      logoutBtn.addEventListener("click", () => {
+        clearAuth();
+        updateUserUI();
+        lockEvents();
+        setAuthMessage("success", "Logged out");
+        // Show login form back
+        loginForm.classList.remove("hidden");
+        registerForm.classList.add("hidden");
+      });
+
+      // -------- Fetch events (only when unlocked) --------
+      async function fetchEvents() {
+        eventsList.innerHTML =
+          "<div class='muted' style='padding:4px 2px;'>Loading events...</div>";
+        try {
+          const res = await fetch(API_BASE + "/events");
+          const data = await res.json();
+          if (!res.ok) {
+            eventsList.innerHTML =
+              "<div class='error' style='padding:4px 2px;'>Unable to load events</div>";
+            return;
+          }
+          if (!data.length) {
+            eventsList.innerHTML =
+              "<div class='muted' style='padding:4px 2px;'>No events created yet. Please check back later.</div>";
+            return;
+          }
+          eventsList.innerHTML = "";
+          data.forEach((ev) => {
+            const card = document.createElement("div");
+            card.className = "event-card";
+
+            const left = document.createElement("div");
+            const title = document.createElement("div");
+            title.className = "event-title";
+            title.textContent = ev.title;
+            const meta = document.createElement("div");
+            meta.className = "event-meta";
+            const dateStr = ev.date
+              ? new Date(ev.date).toLocaleDateString()
+              : "";
+            meta.textContent = `${dateStr} · ${ev.venue || "TBA"}`;
+            const tags = document.createElement("div");
+            tags.className = "event-tags";
+            if (ev.department) {
+              const t = document.createElement("span");
+              t.className = "tag";
+              t.textContent = ev.department;
+              tags.appendChild(t);
+            }
+            if (ev.maxSeats) {
+              const t = document.createElement("span");
+              t.className = "tag tag-soft";
+              t.textContent = `Seats: ${ev.maxSeats}`;
+              tags.appendChild(t);
+            }
+
+            left.appendChild(title);
+            left.appendChild(meta);
+            left.appendChild(tags);
+
+            const right = document.createElement("div");
+            right.style.textAlign = "right";
+
+            const btn = document.createElement("button");
+            btn.className = "btn btn-primary";
+            btn.textContent = "Register";
+            btn.addEventListener("click", () => {
+              regSection.classList.remove("hidden");
+              regEventId.value = ev._id;
+              regSelected.textContent =
+                "Selected: " +
+                ev.title +
+                " (" +
+                (dateStr || "date TBA") +
+                ")";
+              regMsg.textContent = "";
+            });
+
+            right.appendChild(btn);
+
+            card.appendChild(left);
+            card.appendChild(right);
+
+            eventsList.appendChild(card);
+          });
+        } catch (err) {
+          console.error(err);
+          eventsList.innerHTML =
+            "<div class='error' style='padding:4px 2px;'>Error loading events</div>";
+        }
+      }
+
+      // -------- Registration submit --------
+      regForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!currentAuth) {
+          regMsg.textContent = "You must be logged in to register.";
+          regMsg.className = "error";
+          return;
+        }
+
+        const id = regEventId.value;
+        const studentName =
+          document.getElementById("reg-student-name").value;
+        const usn = document.getElementById("reg-student-usn").value;
+        const department =
+          document.getElementById("reg-student-dept").value;
+        const email = document.getElementById("reg-student-email").value;
+        const phone = document.getElementById("reg-student-phone").value;
+
+        regMsg.textContent = "Submitting...";
+        regMsg.className = "muted";
+        try {
+          const res = await fetch(API_BASE + `/events/${id}/register`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              studentName,
+              usn,
+              department,
+              email,
+              phone,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            regMsg.textContent = data.error || "Failed to register";
+            regMsg.className = "error";
+            return;
+          }
+          regMsg.textContent =
+            data.message || "Registered successfully!";
+          regMsg.className = "success";
+        } catch (err) {
+          console.error(err);
+          regMsg.textContent = "Error reaching server";
+          regMsg.className = "error";
+        }
+      });
+
+      // -------- On page load --------
+      (function init() {
+        const auth = loadAuthFromStorage();
+        updateUserUI();
+        if (auth) {
+          // User already logged in → unlock events
+          loginForm.classList.add("hidden");
+          registerForm.classList.add("hidden");
+          unlockEvents();
+        } else {
+          // Not logged in → lock events
+          lockEvents();
+        }
+      })();
+    </script>
+  </body>
+</html>
